@@ -1,0 +1,16 @@
+api:
+  # API Id Used for Auto Discovery
+  id: ""
+customer-ext-api:
+  # Backend Hostname
+  host: "api-ext-eimule-dev.cloud.pge.com"
+  # value: true or false. Use this field to mask error response from backend, if set to true the error response will in EI standard format dependending on the content type
+  masking: "false"
+  # Backend Resource Path
+  path: "/"
+  # Backend Port
+  port: "443"
+  # Backend Protocol
+  protocol: "HTTPS"
+  # Response time out
+  timeout: "40000"

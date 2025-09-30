@@ -1,0 +1,246 @@
+<mule
+	xmlns:validation="http://www.mulesoft.org/schema/mule/validation"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd">
+	<flow name="customer_main" doc:id="4ee2a175-9b27-4e8a-b273-653051ebef69">
+		<http:listener
+			config-ref="EI_External_HTTP_Listener_config" path="${proxy.path}">
+			<http:response
+				statusCode="#[vars.httpStatus default 200]">
+				<http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+			</http:response>
+			<http:error-response
+				statusCode="#[vars.httpStatus default 500]">
+				<http:body><![CDATA[#[payload]]]></http:body>
+				<http:headers><![CDATA[#[vars.outboundHeaders default {}]]]></http:headers>
+			</http:error-response>
+		</http:listener>
+		
+				<!-- Integrate EI Error Common Module Set Variables -->
+		<ee:transform
+			doc:name="Set Common Error Handler Variables"
+			doc:id="9821538e-4565-4a3e-adc5-7010913ef9d3">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="interfaceName"><![CDATA[%dw 2.0
+output application/java
+import * from dw::core::Strings
+---
+substringAfterLast(attributes.relativePath,"/")				]]></ee:set-variable>
+
+				<ee:set-variable variableName="targetMethod"><![CDATA[%dw 2.0
+output application/java
+---
+attributes.method
+				      
+				]]></ee:set-variable>
+				
+				<ee:set-variable variableName="targetRawRequestURI"><![CDATA[%dw 2.0
+output application/java
+---
+attributes.rawRequestUri
+				      
+				]]></ee:set-variable>
+
+				<ee:set-variable variableName="targetRequestURI"><![CDATA[%dw 2.0
+output application/java
+---
+attributes.requestUri
+				      
+				]]></ee:set-variable>
+				
+				
+				<ee:set-variable variableName="targetContentType"><![CDATA[%dw 2.0
+output application/java
+---
+attributes.headers.'content-type'
+				      
+				]]></ee:set-variable>
+
+				<ee:set-variable variableName="targetUriParams"><![CDATA[%dw 2.0
+output application/java
+---
+attributes.uriParams
+				      
+				]]></ee:set-variable>
+				<ee:set-variable variableName="targetQueryParams"><![CDATA[%dw 2.0 
+output application/java 
+--- 
+attributes.queryParams 
+				      
+				]]></ee:set-variable>
+				
+				<ee:set-variable variableName="origin"><![CDATA[%dw 2.0
+				import * from dw::System
+				import * from dw::Runtime
+				import * from dw::core::Strings
+				
+				
+				var forwardIp= attributes.headers.'x-forwarded-for' default ""
+				var host= attributes.headers.'host' default ""
+				var actualhost  = (
+				
+				if (!isEmpty(host) )
+					substringBefore(host, ":")
+				else if (!isEmpty(forwardIp) )
+					forwardIp
+				else 
+					host
+				)
+		        output application/java 
+                --- 
+              	actualhost
+              	
+              ]]></ee:set-variable>
+              
+              <ee:set-variable variableName="host"><![CDATA[%dw 2.0
+				import * from dw::System
+				import * from dw::core::Strings
+				
+				
+				var host= attributes.headers.'host' default ""
+				var actualhost  = (
+				
+				if (!isEmpty(host) )
+					substringBefore(host, ":")
+				else 
+					""
+				)
+		        output application/java 
+                --- 
+              	actualhost
+              	
+              ]]></ee:set-variable>
+              
+              
+              <ee:set-variable variableName="originIP"><![CDATA[%dw 2.0
+				import * from dw::System
+				import * from dw::Runtime
+				import * from dw::core::Strings
+				
+				
+				var forwardIp= attributes.headers.'x-forwarded-for' default ""
+				var host= attributes.headers.'host' default ""
+				var actualhost  = (
+				
+				if (!isEmpty(forwardIp) )
+					forwardIp
+				else if (!isEmpty(host) )
+					substringBefore(host, ":")
+				else 
+					host
+				)
+		        output application/java 
+                --- 
+              	actualhost
+              	
+              ]]></ee:set-variable>
+              
+              
+               <ee:set-variable variableName="originPort"><![CDATA[%dw 2.0
+				import * from dw::System
+				import * from dw::Runtime
+				import * from dw::core::Strings
+				
+				
+				var host= attributes.headers.'host' default ""
+				var actualPort  = (
+				
+				if (!isEmpty(host) )
+					substringAfter(host, ":")
+				else 
+					"443"
+				)
+		        output application/java 
+                --- 
+              	actualPort
+              	
+              ]]></ee:set-variable>
+				
+			
+				
+				<ee:set-variable variableName="userAgent"><![CDATA[%dw 2.0 
+                output application/java 
+                --- 
+                attributes.headers.'User-Agent' default ""
+				      
+				]]></ee:set-variable>
+				<ee:set-variable variableName="sourceName"><![CDATA[%dw 2.0
+output application/java
+---
+'customer-ext-api'
+				]]></ee:set-variable>
+
+				<ee:set-variable variableName="inboundMessage"><![CDATA[payload]]>
+				</ee:set-variable>
+
+				<ee:set-variable variableName="auditName"><![CDATA[%dw 2.0
+output application/java
+---
+'customer-ext-api'
+				]]></ee:set-variable>
+
+				<ee:set-variable variableName="performanceName"><![CDATA[%dw 2.0
+output application/java
+---
+'customer-ext-api'
+				]]></ee:set-variable>
+
+				<ee:set-variable variableName="startTime"><![CDATA[%dw 2.0
+output application/java
+---
+now()
+				]]></ee:set-variable>
+				<ee:set-variable variableName="requestUrl"><![CDATA[%dw 2.0
+output application/java
+---
+(attributes.scheme default "") ++ "://"++ (attributes.headers.host default "") ++ (attributes.rawRequestUri default "")]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<!-- Integrate EI Error Common Module Set Variables -->
+		
+		<!--  This is Generic for Non-URI Params  -->
+		<ee:transform doc:name="fetch-operation" doc:id="3faf0198-ca9a-4315-a7c7-700442b5f2fe" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+			
+			<!--  This is URI Params Logic  -->
+				<ee:set-variable variableName="targetOperationPath" ><![CDATA[%dw 2.0
+import * from dw::System
+import * from dw::Runtime
+import * from dw::core::Strings
+output application/java
+---
+if (!isEmpty(payload) 
+ 		and !isEmpty(payload.Envelope) 
+ 		and !isEmpty(payload.Envelope.Body)
+ 		and !isEmpty(payload.Envelope.Body.CreateCustomerContactRequestMessage) 
+		and (attributes.requestUri contains '/customer/v1/customercontact')) '/customer/v1/customercontact'		
+else if (!isEmpty(payload) 
+ 		and !isEmpty(payload.Envelope) 
+ 		and !isEmpty(payload.Envelope.Body)
+ 		and !isEmpty(payload.Envelope.Body.GetCustomerDataRequestMessage) 
+		and (attributes.requestUri contains '/electric-cyme-ext/tst/GetCustomerData')) '/electric-cyme-ext/tst/GetCustomerData'		
+else null]]></ee:set-variable>
+
+			</ee:variables>
+			
+		</ee:transform>
+		
+		<!--  This is Generic for Non-URI Params  -->
+		<flow-ref doc:name="Proxy-Gateway-WorkFlow" doc:id="971d2066-a3e9-4504-b53e-5a2d1a505b51" name="Proxy-Gateway-WorkFlow"/>
+		<flow-ref doc:name="customer-impl_target" doc:id="d7cfb149-990a-4403-9c0b-0617e8fb08e4" name="customer-impl_target" />
+		<error-handler ref="Proxy-Gateway-ErrorFlow">
+			
+		</error-handler>
+		
+	</flow>
+</mule>

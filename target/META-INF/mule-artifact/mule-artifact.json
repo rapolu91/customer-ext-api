@@ -1,0 +1,43 @@
+{
+  "configs": [
+    "global.xml",
+    "customer-impl.xml",
+    "customer.xml"
+  ],
+  "secureProperties": [
+    "key"
+  ],
+  "supportedJavaVersions": [],
+  "redeploymentEnabled": true,
+  "name": "00837f53-0851-4d70-a5da-87103f30d580:customer-ext-api:1.0.0",
+  "minMuleVersion": "4.4.0",
+  "requiredProduct": "MULE_EE",
+  "classLoaderModelLoaderDescriptor": {
+    "id": "mule",
+    "attributes": {
+      "exportedPackages": [],
+      "exportedResources": [
+        "customer-impl.xml",
+        "customer.xml",
+        "global.xml",
+        "log4j2.xml",
+        "properties/common-properties.yaml",
+        "properties/dev-properties.yaml",
+        "properties/local-properties.yaml",
+        "properties/prod-properties.yaml",
+        "properties/qa-properties.yaml",
+        "properties/secure-dev-properties.yaml",
+        "properties/secure-local-properties.yaml",
+        "properties/secure-prod-properties.yaml",
+        "properties/secure-qa-properties.yaml",
+        "properties/secure-test-properties.yaml",
+        "properties/test-properties.yaml",
+        "transforms/examples/readme.txt"
+      ]
+    }
+  },
+  "bundleDescriptorLoader": {
+    "id": "mule",
+    "attributes": {}
+  }
+}

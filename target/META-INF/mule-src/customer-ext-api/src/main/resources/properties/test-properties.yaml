@@ -1,0 +1,11 @@
+api:
+  # API Id Used for Auto Discovery
+  id: "20539514"
+  
+customer/v1/customercontact:
+  protocol: "https"
+  host: "itapposbt01vip.comp.pge.com"
+  port: "443"
+  path: "/ei.customer.customerservice/CustomerContact"
+  timeout: "20000"
+  connectionTimeout: "5000"

@@ -1,0 +1,8 @@
+proxy:
+  host: "0.0.0.0"
+  path: "/customer/*"
+  baseuri: "customer"
+  
+httpRequest:
+  Frequency: "2000"
+  ReconnectionAttempts: "4"

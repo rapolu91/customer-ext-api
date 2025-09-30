@@ -1,0 +1,55 @@
+[
+	{
+		"policyTemplateId": "348840",
+		"groupId": "68ef9520-24e9-4cf2-b2f5-620025690913",
+		"assetId": "rate-limiting",
+		"assetVersion": "1.3.7",
+		"configurationData": {
+			"rateLimits": [
+
+				{
+					"maximumRequests": 100,
+					"timePeriodInMilliseconds": 1000
+				}
+			],
+			"clusterizable": true,
+			"exposeHeaders": false
+		},
+		"order": 1
+	},
+
+	{
+		"policyTemplateId": "341474,",
+		"groupId": "68ef9520-24e9-4cf2-b2f5-620025690913",
+		"assetId": "http-basic-authentication",
+		"assetVersion": "1.3.1",
+		"configurationData": {
+			"username": "test",
+			"password": "test123"
+		},
+		"order": 2
+	},
+
+	{
+		"policyTemplateId": "379101",
+		"groupId": "00837f53-0851-4d70-a5da-87103f30d580",
+		"assetId": "pge-request-size-validation-global-policy",
+		"assetVersion": "1.0.0",
+		"configurationData": {
+			"requestSizeLimit": 100
+		},
+		"order": 3
+	},
+
+	{
+		"policyTemplateId": "379100",
+		"groupId": "00837f53-0851-4d70-a5da-87103f30d580",
+		"assetId": "pge-response-size-validation-global-policy",
+		"assetVersion": "1.0.0",
+		"configurationData": {
+			"responseSizeLimit": 100
+		},
+		"order": 4
+	}
+
+]

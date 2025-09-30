@@ -1,0 +1,54 @@
+<mule xmlns:sockets="http://www.mulesoft.org/schema/mule/sockets"
+	xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway"
+	xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:os="http://www.mulesoft.org/schema/mule/os"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd 
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd
+http://www.mulesoft.org/schema/mule/sockets http://www.mulesoft.org/schema/mule/sockets/current/mule-sockets.xsd">
+
+	<sub-flow name="customer-impl_target"
+		doc:id="75d4b79a-2c57-4654-93db-e1a2d536b10c">
+		<set-variable value="#[%dw 2.0&#10;import dw::util::Timer&#10;output application/json&#10;---&#10;Timer::currentMilliseconds()]" doc:name="requestStartTime" doc:id="b614bbc2-6621-4894-8aa0-0eb965fd27a9" variableName="requestStartTime" />
+		<http:request method="#[vars.targetMethod]"
+			doc:name="Backend Request"
+			doc:id="73c0974e-4132-46d0-979b-de46502b7abf"
+			config-ref="customer_HTTP_Request_config" url="#[vars.targetURL]"
+			sendCorrelationId="ALWAYS">
+			<http:body><![CDATA[#[vars.actualPayload]]]></http:body>
+			<http:headers><![CDATA[#[attributes.headers]]]></http:headers>
+		</http:request>
+		<set-variable
+			value="#[%dw 2.0&#10;import dw::util::Timer&#10;output application/json&#10;---&#10;Timer::currentMilliseconds() - vars.requestStartTime]"
+			doc:name="backendLatency"
+			doc:id="020ec9cc-3c94-4951-9155-355d4678f206"
+			variableName="backendLatency" />
+		<set-variable value="#[attributes.statusCode]"
+			doc:name="Set httpStatus"
+			doc:id="f4e0a9ef-5424-498d-806d-3d6b40e5a881"
+			variableName="httpStatus" />
+		<set-variable value="#[attributes.headers]"
+			doc:name="Set outboundHeaders"
+			doc:id="6fbd4607-4d14-4ef5-a040-cd99669a1917"
+			variableName="outboundHeaders" />
+		<async doc:name="Async"
+			doc:id="2b8cd521-7484-4677-bd3e-8c690d1c0d13">
+			<flow-ref doc:name="Splunk_Logger_Success_WorkFlow"
+				doc:id="51e795b2-a105-4f20-9286-e1c9d221dff9"
+				name="Splunk_Logger_Success_WorkFlow" />
+		</async>
+	</sub-flow>
+
+
+</mule>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule
+	xmlns:rtf-secure-file-provider="http://www.mulesoft.org/schema/mule/rtf-secure-file-provider"
+	xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+	xmlns:tls="http://www.mulesoft.org/schema/mule/tls"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd
+http://www.mulesoft.org/schema/mule/rtf-secure-file-provider http://www.mulesoft.org/schema/mule/rtf-secure-file-provider/current/mule-rtf-secure-file-provider.xsd">
+
+
+	<import file="proxy-gateway-global.xml" />
+	<import file="proxy-gateway-handler.xml" />
+
+	<import file="proxy-gateway-error.xml" />
+	<import file="proxy-gateway-notification-log.xml" />
+	
+	<import file="logging-framework.xml" />
+
+
+	<global-property doc:name="Global Property"
+		doc:id="683e6f88-2b22-451d-b5d0-33da2e26cda7" name="env"
+		value="${env}" />
+	<configuration-properties
+		doc:name="Configuration properties"
+		doc:id="729c1048-34ed-410a-b14a-50e80e73f581"
+		file="properties/${env}-properties.yaml" />
+
+
+
+	<api-gateway:autodiscovery apiId="${api.id}"
+		ignoreBasePath="true" doc:name="API Autodiscovery"
+		doc:id="8d52e374-0aa3-4ba6-bf05-56ee11217e40"
+		flowRef="customer_main" />
+
+	<http:request-config
+		name="customer_HTTP_Request_config"
+		doc:name="HTTP Request configuration"
+		doc:id="e7c463ae-72ff-4c47-b31c-9a14a973f504" responseTimeout="#[%dw 2.0
+output application/java
+---
+if (vars.targetConf.timeout != '0') vars.targetConf.timeout
+else 60000]">
+		<http:request-connection protocol="HTTPS"
+			host="#[vars.targetConf.targetHost]">
+			<reconnection>
+				<reconnect frequency="${httpRequest.Frequency}"
+					count="${httpRequest.ReconnectionAttempts}" />
+			</reconnection>
+			<tls:context>
+				<tls:trust-store
+					path="${domain.outbound.tls.ts.path}"
+					password="${domain.outbound.tls.ts.password}" type="jks" />
+			</tls:context>
+		</http:request-connection>
+	</http:request-config>
+
+</mule>
